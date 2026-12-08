@@ -17,7 +17,7 @@
     "setup": "node scripts/setup-env.mjs",
     "seed": "node server/seed.js",
     "check:db": "node server/check-db.js",
-    "test": "node test/api.test.mjs && node test/photos.test.mjs && node test/payments.test.mjs"
+    "test": "node test/api.test.mjs && node test/photos.test.mjs && node test/payments.test.mjs && node test/vercel.test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

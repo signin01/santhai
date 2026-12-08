@@ -38,7 +38,8 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     throw new ApiError('Could not reach the shop server. Make sure "npm run dev" is still running.', 0);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error || 'Something went wrong. Please try again.', res.status, data.fields);
+  // Our own server always sends a sentence. Anything else (a hosting error, for example) gets the plain message.
+  if (!res.ok) throw new ApiError((typeof data.error === 'string' && data.error) || 'Something went wrong. Please try again.', res.status, data.fields);
   return data;
 }
 

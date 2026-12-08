@@ -52,7 +52,7 @@ The `.env` file is ignored by git. Never share it or upload it.
 | `npm run check:db` | Tests the Atlas connection |
 | `npm run photos` | Downloads and prepares all photos again (and retries any that failed) |
 | `npm run seed -- --reset` | Puts prices, ratings and stock back to the sample values (the server loads the sample products by itself on start) |
-| `npm test` | Runs the API tests, the photo-downloader tests and the payment tests (no internet needed) |
+| `npm test` | Runs the API tests, the photo-downloader tests, the payment tests and the Vercel tests (no internet needed) |
 | `npm run build` | Builds the site into `dist` |
 | `npm start` | Runs the API and serves the built site |
 
@@ -108,7 +108,8 @@ Restart `npm run dev` and checkout opens Razorpay's test window instead of Santh
 | `scripts/` | The photo downloader (`fetch-images.mjs`, with the Pexels and Unsplash lookups in `photo-sources.mjs`) and the setup command |
 | `server/payments/` | The payment gateways: the built-in test one, the optional Razorpay one, and the signature check |
 | `src/components/PaymentSheet.jsx` | The "Santhai Pay" test window |
-| `test/` | API tests, photo-downloader tests and payment tests |
+| `api/` and `vercel.json` | How the server runs on Vercel (`server/serverless.js` does the work) |
+| `test/` | API tests, photo-downloader tests, payment tests and Vercel tests |
 
 ## Put it online
 
@@ -117,6 +118,15 @@ Any host that runs Node works (for example Render or Railway).
 1. Build command: `npm install --include=dev && npm run build`
 2. Start command: `npm start`
 3. Environment variables: `NODE_ENV=production`, `JWT_SECRET` (a long random text) and `MONGODB_URI` (your Atlas connection string). Allow the host's address in Atlas Network Access.
+
+### On Vercel (site and server together)
+
+Vercel serves the built site and runs the server beside it: `vercel.json` sends everything under `/api` to `api/index.js`, which starts the same Express server (the work is in `server/serverless.js`). Vercel keeps no files between requests, so this needs MongoDB Atlas.
+
+1. In Atlas open Network Access and allow access from anywhere (`0.0.0.0/0`), because Vercel does not use one fixed address.
+2. In Vercel open your project, then Settings and Environment Variables, and add `MONGODB_URI` (your Atlas connection string) and `JWT_SECRET` (at least 32 random characters; `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` makes one).
+3. Push to GitHub. Vercel builds again by itself, and the first build downloads the photos, so it takes a few minutes. Settings added later only take effect after a redeploy.
+4. Open `/api/health` on your Vercel address. It should say `"database":"MongoDB Atlas"`. If a setting is missing or Atlas cannot be reached, the shop shows what to fix.
 
 ## Photos and licence
 
